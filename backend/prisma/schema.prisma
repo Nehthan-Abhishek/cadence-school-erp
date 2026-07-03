@@ -7,122 +7,1003 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model School {
-  id          String       @id @default(uuid())
-  schoolCode  String       @unique
-  schoolName  String
-  email       String       @unique
-  phoneNumber String
-  website     String?
-  logo        String?
-  board       String
-  address     String
-  city        String
-  state       String
-  country     String
-  postalCode  String
-  timezone    String       @default("Asia/Kolkata")
-  isVerified  Boolean      @default(false)
-  status      SchoolStatus @default(PENDING)
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
-  roles       Role[]
-  users       User[]
-
-  @@index([schoolCode])
-}
-
-model Role {
-  id          String   @id @default(uuid())
-  schoolId    String
-  roleName    String
-  description String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  school      School   @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-  users       User[]
-
-  @@unique([schoolId, roleName])
-}
-
-model User {
-  id             String     @id @default(uuid())
-  schoolId       String
-  roleId         String
-  firstName      String
-  lastName       String
-  email          String
-  phoneNumber    String
-  password       String
-  isFirstLogin   Boolean    @default(true)
-  isVerified     Boolean    @default(false)
-  status         UserStatus @default(ACTIVE)
-  lastLogin      DateTime?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
-  employeeCode   String?
-  profilePicture String?
-  sessions       Session[]
-  role           Role       @relation(fields: [roleId], references: [id])
-  school         School     @relation(fields: [schoolId], references: [id], onDelete: Cascade)
-
-  @@unique([schoolId, email])
-  @@unique([schoolId, phoneNumber])
-  @@index([employeeCode])
-}
-
-model OTP {
-  id        String   @id @default(uuid())
-  email     String
-  otp       String
-  expiresAt DateTime
-  isUsed    Boolean  @default(false)
-  createdAt DateTime @default(now())
-
-  @@index([email])
-}
-
-model PendingRegistration {
-  id             String   @id @default(uuid())
-  schoolName     String
-  email          String   @unique
-  phoneNumber    String
-  board          String
-  address        String
-  city           String
-  state          String
-  country        String
-  postalCode     String
-  adminFirstName String
-  adminLastName  String
-  adminEmail     String
-  adminPhone     String
-  otpVerified    Boolean  @default(false)
-  expiresAt      DateTime
-  createdAt      DateTime @default(now())
-
-  @@index([email])
-}
-
-model Session {
-  id           String   @id @default(uuid())
-  userId       String
-  refreshToken String
-  expiresAt    DateTime
-  createdAt    DateTime @default(now())
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
+////////////////////////////////////////////////////////////
+/// ENUMS
+////////////////////////////////////////////////////////////
 
 enum SchoolStatus {
   PENDING
   ACTIVE
   SUSPENDED
+  ARCHIVED
 }
 
 enum UserStatus {
   ACTIVE
   INACTIVE
   SUSPENDED
+  LOCKED
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  LEAVE
+}
+
+////////////////////////////////////////////////////////////
+/// MASTER DATA
+////////////////////////////////////////////////////////////
+
+model Country {
+  id String @id @default(uuid())
+
+  code String @unique
+  name String @unique
+
+  states State[]
+}
+
+model State {
+  id String @id @default(uuid())
+
+  countryId String
+
+  code String
+  name String
+
+  country Country @relation(fields: [countryId], references: [id], onDelete: Restrict)
+
+  cities City[]
+
+  @@unique([countryId, code])
+  @@unique([countryId, name])
+}
+
+model City {
+  id String @id @default(uuid())
+
+  stateId String
+
+  code String
+  name String
+
+  state State @relation(fields: [stateId], references: [id], onDelete: Restrict)
+
+  schools School[]
+
+  @@unique([stateId, code])
+  @@unique([stateId, name])
+}
+
+model EducationBoard {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  name String @unique
+
+  schools School[]
+}
+
+////////////////////////////////////////////////////////////
+/// SCHOOL
+////////////////////////////////////////////////////////////
+
+model School {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolName String
+
+  email String @unique
+
+  phoneNumber String
+
+  website String?
+
+  logo String?
+
+  address String
+
+  postalCode String
+
+  timezone String @default("Asia/Kolkata")
+
+  cityId String
+
+  boardId String
+
+  status SchoolStatus @default(PENDING)
+
+  isVerified Boolean @default(false)
+
+  city City @relation(fields: [cityId], references: [id], onDelete: Restrict)
+
+  educationBoard EducationBoard @relation(fields: [boardId], references: [id], onDelete: Restrict)
+
+  settings SchoolSettings?
+
+  users User[]
+
+  roles Role[]
+
+  departments Department[]
+
+  academicYears AcademicYear[]
+
+  classes Class[]
+
+  sections Section[]
+
+  subjects Subject[]
+
+  teachers Teacher[]
+
+  parents Parent[]
+
+  students Student[]
+
+  buildings Building[]
+
+  rooms Room[]
+
+  timetables Timetable[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+}
+
+model SchoolSettings {
+  id String @id @default(uuid())
+
+  schoolId String @unique
+
+  workingDaysPerWeek Int @default(5)
+
+  periodsPerDay Int
+
+  periodDurationMinutes Int
+
+  attendanceEnabled Boolean @default(true)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+////////////////////////////////////////////////////////////
+/// REGISTRATION
+////////////////////////////////////////////////////////////
+
+model PendingRegistration {
+  id String @id @default(uuid())
+
+  schoolName String
+
+  email String @unique
+
+  phoneNumber String
+
+  password String
+
+  website String?
+
+  logo String?
+
+  address String
+
+  postalCode String
+
+  cityId String
+
+  boardId String
+
+  otpVerified Boolean @default(false)
+
+  createdAt DateTime @default(now())
+}
+
+model OTP {
+  id String @id @default(uuid())
+
+  email String
+
+  otp String
+
+  expiresAt DateTime
+
+  isUsed Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  @@index([email])
+}
+
+model RefreshToken {
+  id String @id @default(uuid())
+
+  token String @unique
+
+  userId String
+
+  expiresAt DateTime
+
+  isRevoked Boolean @default(false)
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+////////////////////////////////////////////////////////////
+/// RBAC
+////////////////////////////////////////////////////////////
+
+model User {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  firstName String
+  lastName  String
+
+  email       String
+  phoneNumber String
+
+  password String
+
+  gender Gender?
+
+  status UserStatus @default(ACTIVE)
+
+  isVerified Boolean @default(false)
+
+  isFirstLogin Boolean @default(true)
+
+  lastLogin DateTime?
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  refreshTokens RefreshToken[]
+
+  userRoles UserRole[]
+
+  teacher Teacher?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, email])
+  @@unique([schoolId, phoneNumber])
+}
+
+model Role {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  name String
+
+  description String?
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  userRoles UserRole[]
+
+  rolePermissions RolePermission[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, name])
+}
+
+model Permission {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  module String
+
+  action String
+
+  description String?
+
+  rolePermissions RolePermission[]
+
+  @@unique([module, action])
+}
+
+model UserRole {
+  id String @id @default(uuid())
+
+  userId String
+
+  roleId String
+
+  assignedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, roleId])
+}
+
+model RolePermission {
+  id String @id @default(uuid())
+
+  roleId String
+
+  permissionId String
+
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+}
+
+////////////////////////////////////////////////////////////
+/// DEPARTMENTS
+////////////////////////////////////////////////////////////
+
+model Department {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  name String
+
+  description String?
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  teachers Teacher[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, name])
+}
+
+////////////////////////////////////////////////////////////
+/// ACADEMIC
+////////////////////////////////////////////////////////////
+
+model AcademicYear {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  name String
+
+  startDate DateTime
+
+  endDate DateTime
+
+  isCurrent Boolean @default(false)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  classes Class[]
+
+  studentEnrollments StudentEnrollment[]
+
+  timetables Timetable[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, name])
+}
+
+model Class {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  academicYearId String
+
+  name String
+
+  displayOrder Int
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+  sections Section[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([academicYearId, name])
+}
+
+model Section {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  classId String
+
+  name String
+
+  strength Int @default(0)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  class Class @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  subjectRequirements SubjectRequirement[]
+
+  studentEnrollments StudentEnrollment[]
+
+  timetableEntries TimetableEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([classId, name])
+}
+
+model Subject {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  name String
+
+  shortName String?
+
+  isLab Boolean @default(false)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  teacherSubjects TeacherSubject[]
+
+  subjectRequirements SubjectRequirement[]
+
+  timetableEntries TimetableEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, name])
+}
+
+model SubjectRequirement {
+  id String @id @default(uuid())
+
+  sectionId String
+
+  subjectId String
+
+  periodsPerWeek Int
+
+  isMandatory Boolean @default(true)
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([sectionId, subjectId])
+}
+
+////////////////////////////////////////////////////////////
+/// TEACHERS
+////////////////////////////////////////////////////////////
+
+model Teacher {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  departmentId String
+
+  userId String? @unique
+
+  employeeId String
+
+  firstName String
+  lastName  String
+
+  gender Gender?
+
+  email String?
+
+  phoneNumber String?
+
+  qualification String?
+
+  specialization String?
+
+  experienceYears Int?
+
+  joiningDate DateTime
+
+  employmentType String?
+
+  maxPeriodsPerDay Int?
+
+  maxPeriodsPerWeek Int?
+
+  isClassTeacher Boolean @default(false)
+
+  status UserStatus @default(ACTIVE)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  department Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  teacherSubjects TeacherSubject[]
+
+  availabilities TeacherAvailability[]
+
+  preferences TeacherPreference[]
+
+  timetableEntries TimetableEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, employeeId])
+}
+
+model TeacherSubject {
+  id String @id @default(uuid())
+
+  teacherId String
+
+  subjectId String
+
+  priority Int @default(1)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, subjectId])
+}
+
+model TeacherAvailability {
+  id String @id @default(uuid())
+
+  teacherId String
+
+  dayOfWeek Int
+
+  periodNumber Int
+
+  available Boolean @default(true)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, dayOfWeek, periodNumber])
+}
+
+model TeacherPreference {
+  id String @id @default(uuid())
+
+  teacherId String
+
+  preferredDay Int?
+
+  preferredPeriod Int?
+
+  avoidFirstPeriod Boolean @default(false)
+
+  avoidLastPeriod Boolean @default(false)
+
+  preferMorning Boolean @default(false)
+
+  preferAfternoon Boolean @default(false)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+}
+
+////////////////////////////////////////////////////////////
+/// PARENTS
+////////////////////////////////////////////////////////////
+
+model Parent {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  fatherName String?
+
+  motherName String?
+
+  guardianName String?
+
+  email String?
+
+  phoneNumber String
+
+  occupation String?
+
+  address String?
+
+  relationship String?
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  students Student[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+}
+
+////////////////////////////////////////////////////////////
+/// STUDENTS
+////////////////////////////////////////////////////////////
+
+model Student {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  parentId String?
+
+  admissionNumber String
+
+  rollNumber String?
+
+  firstName String
+
+  lastName String
+
+  gender Gender
+
+  dateOfBirth DateTime
+
+  bloodGroup String?
+
+  email String?
+
+  phoneNumber String?
+
+  admissionDate DateTime
+
+  status UserStatus @default(ACTIVE)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  parent Parent? @relation(fields: [parentId], references: [id], onDelete: SetNull)
+
+  enrollments StudentEnrollment[]
+
+  attendances Attendance[]
+
+  timetableEntries TimetableEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, admissionNumber])
+}
+
+model StudentEnrollment {
+  id String @id @default(uuid())
+
+  studentId String
+
+  academicYearId String
+
+  sectionId String
+
+  rollNumber Int?
+
+  joinedOn DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, academicYearId])
+}
+
+////////////////////////////////////////////////////////////
+/// INFRASTRUCTURE
+////////////////////////////////////////////////////////////
+
+model Building {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  name String
+
+  description String?
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  rooms Room[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
+  @@unique([schoolId, name])
+}
+
+model Room {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  buildingId String
+
+  roomName String
+
+  roomNumber String?
+
+  capacity Int?
+
+  isLab Boolean @default(false)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  building Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+
+  timetableEntries TimetableEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+}
+
+////////////////////////////////////////////////////////////
+/// WORKING DAYS
+////////////////////////////////////////////////////////////
+
+model WorkingDay {
+  id String @id @default(uuid())
+
+  schoolId String
+
+  dayNumber Int
+
+  dayName String
+
+  isWorking Boolean @default(true)
+
+  periods Period[]
+
+  @@unique([schoolId, dayNumber])
+}
+
+////////////////////////////////////////////////////////////
+/// PERIODS
+////////////////////////////////////////////////////////////
+
+model Period {
+  id String @id @default(uuid())
+
+  schoolId String
+
+  workingDayId String
+
+  periodNumber Int
+
+  startTime String
+
+  endTime String
+
+  isBreak Boolean @default(false)
+
+  workingDay WorkingDay @relation(fields: [workingDayId], references: [id], onDelete: Cascade)
+
+  timetableEntries TimetableEntry[]
+
+  @@unique([workingDayId, periodNumber])
+}
+
+////////////////////////////////////////////////////////////
+/// TIMETABLE
+////////////////////////////////////////////////////////////
+
+model Timetable {
+  id String @id @default(uuid())
+
+  code String @unique
+
+  schoolId String
+
+  academicYearId String
+
+  name String
+
+  isPublished Boolean @default(false)
+
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
+  academicYear AcademicYear @relation(fields: [academicYearId], references: [id], onDelete: Cascade)
+
+  entries TimetableEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+}
+
+model TimetableEntry {
+  id String @id @default(uuid())
+
+  timetableId String
+
+  sectionId String
+
+  subjectId String
+
+  teacherId String
+
+  roomId String
+
+  periodId String
+
+  timetable Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
+
+  section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  teacher Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+
+  room Room @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  period Period @relation(fields: [periodId], references: [id], onDelete: Cascade)
+
+  students Student[]
+
+  attendances Attendance[]
+
+  createdAt DateTime @default(now())
+
+  @@unique([sectionId, periodId])
+  @@unique([teacherId, periodId])
+  @@unique([roomId, periodId])
+}
+
+////////////////////////////////////////////////////////////
+/// ATTENDANCE
+////////////////////////////////////////////////////////////
+
+model Attendance {
+  id String @id @default(uuid())
+
+  studentId String
+
+  timetableEntryId String
+
+  status AttendanceStatus
+
+  remarks String?
+
+  markedAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  timetableEntry TimetableEntry @relation(fields: [timetableEntryId], references: [id], onDelete: Cascade)
 }
