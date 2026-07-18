@@ -9,7 +9,11 @@
     "start": "node src/server.js",
     "generate": "prisma generate",
     "push": "prisma db push",
-    "studio": "prisma studio"
+    "studio": "prisma studio",
+    "db:seed": "node prisma/seed/seed.js"
+  },
+  "prisma": {
+    "seed": "node prisma/seed/seed.js"
   },
   "keywords": [
     "cadence",

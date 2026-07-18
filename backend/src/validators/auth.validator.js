@@ -2,46 +2,60 @@ import { z } from "zod";
 
 export const registerSchoolSchema = z.object({
 
-    schoolName: z.string().min(3),
+    body: z.object({
 
-    email: z.string().email(),
+        schoolName: z.string().min(3, "School name is required"),
 
-    phoneNumber: z.string().min(10),
+        email: z.string().email(),
 
-    board: z.string(),
+        phoneNumber: z.string().min(10),
 
-    address: z.string(),
+        boardId: z.string().uuid(),
 
-    city: z.string(),
+        address: z.string().min(5),
 
-    state: z.string(),
+        cityId: z.string().uuid(),
 
-    country: z.string(),
+        postalCode: z.string().min(4),
 
-    postalCode: z.string(),
+        adminFirstName: z.string().min(2),
 
-    adminFirstName: z.string(),
+        adminLastName: z.string().min(1),
 
-    adminLastName: z.string(),
+        adminEmail: z.string().email(),
 
-    adminEmail: z.string().email(),
+        adminPhone: z.string().min(10),
 
-    adminPhone: z.string().min(10)
+        password: z.string().min(8),
+
+        website: z.string().optional(),
+
+        logo: z.string().optional()
+
+    })
 
 });
 
 export const verifyOTPSchema = z.object({
 
-    email: z.string().email(),
+    body: z.object({
 
-    otp: z.string().length(6)
+        email: z.string().email(),
+
+        otp: z.string().length(6)
+
+    })
 
 });
 
 export const loginSchema = z.object({
 
-    email: z.string().email(),
+    body: z.object({
 
-    password: z.string().min(6)
+        email: z.string().email(),
+
+        password: z.string().min(8)
+
+    })
 
 });

@@ -70,6 +70,30 @@ const authRepository = {
 
     },
 
+    async findRoleByName(name) {
+
+        return prisma.role.findFirst({
+
+            where: {
+
+                name
+
+            }
+
+        });
+
+    },
+
+    async assignRoleToUser(data) {
+
+        return prisma.userRole.create({
+
+            data
+
+        });
+
+    },
+
     async markOTPUsed(id) {
 
         return prisma.oTP.update({
@@ -108,6 +132,132 @@ const authRepository = {
 
         return prisma.user.create({
             data
+        });
+
+    },
+
+    async findUserByEmail(email) {
+
+        return prisma.user.findFirst({
+
+            where: {
+
+                email,
+
+                isDeleted: false
+
+            },
+
+            include: {
+
+                school: true,
+
+                userRoles: {
+
+                    include: {
+
+                        role: true
+
+                    }
+
+                }
+
+            }
+
+        });
+
+    },
+
+    async findUserById(id) {
+
+    return prisma.user.findUnique({
+
+        where: {
+
+            id
+
+        },
+
+        include: {
+
+            school: true,
+
+            userRoles: {
+
+                include: {
+
+                    role: true
+
+                }
+
+            }
+
+        }
+
+    });
+
+    },
+    
+    async updateLastLogin(id) {
+
+        return prisma.user.update({
+
+            where: {
+
+                id
+
+            },
+
+            data: {
+
+                lastLogin: new Date()
+
+            }
+
+        });
+
+    },
+
+    async createRefreshToken(data) {
+
+        return prisma.refreshToken.create({
+
+            data
+
+        });
+
+    },
+
+    async findRefreshToken(token) {
+
+        return prisma.refreshToken.findUnique({
+
+            where: {
+
+                token
+
+            }
+
+        });
+
+    },
+
+    async revokeRefreshToken(id) {
+
+        return prisma.refreshToken.update({
+
+            where: {
+
+                id
+
+            },
+
+            data: {
+
+                isRevoked: true
+
+            }
+
         });
 
     }

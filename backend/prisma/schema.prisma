@@ -98,6 +98,7 @@ model EducationBoard {
 ////////////////////////////////////////////////////////////
 
 model School {
+
   id String @id @default(uuid())
 
   code String @unique
@@ -156,7 +157,13 @@ model School {
 
   rooms Room[]
 
+  workingDays WorkingDay[]
+
+  periods Period[]
+
   timetables Timetable[]
+
+  timetableEntries TimetableEntry[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -164,8 +171,9 @@ model School {
   createdBy String?
   updatedBy String?
 
-  isDeleted Boolean   @default(false)
+  isDeleted Boolean @default(false)
   deletedAt DateTime?
+
 }
 
 model SchoolSettings {
@@ -192,6 +200,7 @@ model SchoolSettings {
 ////////////////////////////////////////////////////////////
 
 model PendingRegistration {
+
   id String @id @default(uuid())
 
   schoolName String
@@ -214,9 +223,18 @@ model PendingRegistration {
 
   boardId String
 
+  adminFirstName String
+
+  adminLastName String
+
+  adminEmail String
+
+  adminPhone String
+
   otpVerified Boolean @default(false)
 
   createdAt DateTime @default(now())
+
 }
 
 model OTP {
@@ -668,7 +686,7 @@ model TeacherAvailability {
 model TeacherPreference {
   id String @id @default(uuid())
 
-  teacherId String
+  teacherId String @unique
 
   preferredDay Int?
 
@@ -731,6 +749,7 @@ model Parent {
 ////////////////////////////////////////////////////////////
 
 model Student {
+
   id String @id @default(uuid())
 
   code String @unique
@@ -769,18 +788,17 @@ model Student {
 
   attendances Attendance[]
 
-  timetableEntries TimetableEntry[]
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   createdBy String?
   updatedBy String?
 
-  isDeleted Boolean   @default(false)
+  isDeleted Boolean @default(false)
   deletedAt DateTime?
 
   @@unique([schoolId, admissionNumber])
+
 }
 
 model StudentEnrollment {
@@ -810,9 +828,10 @@ model StudentEnrollment {
 ////////////////////////////////////////////////////////////
 
 model Building {
+
   id String @id @default(uuid())
 
-  code String @unique
+  code String
 
   schoolId String
 
@@ -830,16 +849,19 @@ model Building {
   createdBy String?
   updatedBy String?
 
-  isDeleted Boolean   @default(false)
+  isDeleted Boolean @default(false)
   deletedAt DateTime?
 
+  @@unique([schoolId, code])
   @@unique([schoolId, name])
+
 }
 
 model Room {
+
   id String @id @default(uuid())
 
-  code String @unique
+  code String
 
   schoolId String
 
@@ -865,8 +887,12 @@ model Room {
   createdBy String?
   updatedBy String?
 
-  isDeleted Boolean   @default(false)
+  isDeleted Boolean @default(false)
   deletedAt DateTime?
+
+  @@unique([schoolId, code])
+  @@unique([buildingId, roomNumber])
+
 }
 
 ////////////////////////////////////////////////////////////
@@ -874,6 +900,7 @@ model Room {
 ////////////////////////////////////////////////////////////
 
 model WorkingDay {
+
   id String @id @default(uuid())
 
   schoolId String
@@ -884,9 +911,21 @@ model WorkingDay {
 
   isWorking Boolean @default(true)
 
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   periods Period[]
 
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean @default(false)
+  deletedAt DateTime?
+
   @@unique([schoolId, dayNumber])
+
 }
 
 ////////////////////////////////////////////////////////////
@@ -894,6 +933,7 @@ model WorkingDay {
 ////////////////////////////////////////////////////////////
 
 model Period {
+
   id String @id @default(uuid())
 
   schoolId String
@@ -908,9 +948,20 @@ model Period {
 
   isBreak Boolean @default(false)
 
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   workingDay WorkingDay @relation(fields: [workingDayId], references: [id], onDelete: Cascade)
 
   timetableEntries TimetableEntry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean @default(false)
+  deletedAt DateTime?
 
   @@unique([workingDayId, periodNumber])
 }
@@ -920,9 +971,10 @@ model Period {
 ////////////////////////////////////////////////////////////
 
 model Timetable {
+
   id String @id @default(uuid())
 
-  code String @unique
+  code String
 
   schoolId String
 
@@ -944,12 +996,18 @@ model Timetable {
   createdBy String?
   updatedBy String?
 
-  isDeleted Boolean   @default(false)
+  isDeleted Boolean @default(false)
   deletedAt DateTime?
+
+  @@unique([schoolId, code])
+  @@unique([schoolId, academicYearId, name])
 }
 
 model TimetableEntry {
+
   id String @id @default(uuid())
+
+  schoolId String
 
   timetableId String
 
@@ -963,6 +1021,8 @@ model TimetableEntry {
 
   periodId String
 
+  school School @relation(fields: [schoolId], references: [id], onDelete: Cascade)
+
   timetable Timetable @relation(fields: [timetableId], references: [id], onDelete: Cascade)
 
   section Section @relation(fields: [sectionId], references: [id], onDelete: Cascade)
@@ -975,11 +1035,16 @@ model TimetableEntry {
 
   period Period @relation(fields: [periodId], references: [id], onDelete: Cascade)
 
-  students Student[]
-
   attendances Attendance[]
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  createdBy String?
+  updatedBy String?
+
+  isDeleted Boolean @default(false)
+  deletedAt DateTime?
 
   @@unique([sectionId, periodId])
   @@unique([teacherId, periodId])
