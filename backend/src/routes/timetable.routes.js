@@ -9,7 +9,10 @@ import {
     getAllTimetables,
     getTimetableById,
     updateTimetable,
-    deleteTimetable
+    deleteTimetable,
+    getSectionTimetable,
+    getTeacherTimetable,
+    regenerateTimetable
 
 } from "../controllers/timetable.controller.js";
 
@@ -17,11 +20,15 @@ import {
 
     createTimetableSchema,
     updateTimetableSchema,
-    idParamSchema
+    idParamSchema,
+    sectionParamSchema,
+    teacherParamSchema
 
 } from "../validators/timetable.validator.js";
 
 const router = Router();
+
+/* ---------------- Create ---------------- */
 
 router.post(
 
@@ -35,6 +42,8 @@ router.post(
 
 );
 
+/* ---------------- Read ---------------- */
+
 router.get(
 
     "/",
@@ -42,6 +51,30 @@ router.get(
     auth,
 
     getAllTimetables
+
+);
+
+router.get(
+
+    "/section/:sectionId",
+
+    auth,
+
+    validate(sectionParamSchema),
+
+    getSectionTimetable
+
+);
+
+router.get(
+
+    "/teacher/:teacherId",
+
+    auth,
+
+    validate(teacherParamSchema),
+
+    getTeacherTimetable
 
 );
 
@@ -57,6 +90,8 @@ router.get(
 
 );
 
+/* ---------------- Update ---------------- */
+
 router.put(
 
     "/:id",
@@ -68,6 +103,22 @@ router.put(
     updateTimetable
 
 );
+
+/* ---------------- Generator ---------------- */
+
+router.post(
+
+    "/:id/regenerate",
+
+    auth,
+
+    validate(idParamSchema),
+
+    regenerateTimetable
+
+);
+
+/* ---------------- Delete ---------------- */
 
 router.delete(
 

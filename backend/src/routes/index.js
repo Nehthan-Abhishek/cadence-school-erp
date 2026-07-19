@@ -20,20 +20,33 @@ import buildingRoutes from "./building.routes.js";
 import roomRoutes from "./room.routes.js";
 import timetableRoutes from "./timetable.routes.js";
 import timetableEntryRoutes from "./timetableEntry.routes.js";
+import generatorRoutes from "./generator.routes.js";
 
 const router = Router();
 
 router.get("/", (req, res) => {
+
     res.json({
+
         success: true,
+
         application: "Cadence",
-        message: "Backend Running",
+
+        version: "1.0.0",
+
+        message: "Cadence Backend Running"
+
     });
+
 });
+
+/* Authentication */
 
 router.use("/auth", authRoutes);
 
-router.use("/academic-year", academicYearRoutes);
+/* Academic */
+
+router.use("/academic-years", academicYearRoutes);
 
 router.use("/classes", classRoutes);
 
@@ -41,34 +54,44 @@ router.use("/sections", sectionRoutes);
 
 router.use("/subjects", subjectRoutes);
 
+router.use("/subject-requirements", subjectRequirementRoutes);
+
+/* Teachers */
+
 router.use("/teachers", teacherRoutes);
 
-router.use("/departments", departmentRoutes);
-
-router.use("/students", studentRoutes);
-
-router.use("/parents", parentRoutes);
-
 router.use("/teacher-subjects", teacherSubjectRoutes);
-
-router.use("/student-enrollments", studentEnrollmentRoutes);
-
-router.use("/subject-requirements", subjectRequirementRoutes);
 
 router.use("/teacher-availabilities", teacherAvailabilityRoutes);
 
 router.use("/teacher-preferences", teacherPreferenceRoutes);
 
-router.use("/working-day", workingDayRoutes);
+/* Students */
 
-router.use("/period", periodRoutes);
+router.use("/students", studentRoutes);
 
-router.use("/building", buildingRoutes);
+router.use("/parents", parentRoutes);
 
-router.use("/room", roomRoutes);
+router.use("/student-enrollments", studentEnrollmentRoutes);
 
-router.use("/timetable", timetableRoutes);
+/* Infrastructure */
 
-router.use("/timetable-entry", timetableEntryRoutes);
+router.use("/departments", departmentRoutes);
+
+router.use("/buildings", buildingRoutes);
+
+router.use("/rooms", roomRoutes);
+
+/* Timetable */
+
+router.use("/working-days", workingDayRoutes);
+
+router.use("/periods", periodRoutes);
+
+router.use("/timetables", timetableRoutes);
+
+router.use("/timetable-entries", timetableEntryRoutes);
+
+router.use("/generator", generatorRoutes);
 
 export default router;

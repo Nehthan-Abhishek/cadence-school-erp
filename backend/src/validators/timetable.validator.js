@@ -53,3 +53,23 @@ export const idParamSchema = z.object({
     })
 
 });
+
+export const sectionParamSchema = z.object({
+
+    params: z.object({
+
+        sectionId: z.string().uuid()
+
+    })
+
+});
+
+export const teacherParamSchema = z.object({
+
+    params: z.object({
+
+        teacherId: z.string().uuid()
+
+    })
+
+});

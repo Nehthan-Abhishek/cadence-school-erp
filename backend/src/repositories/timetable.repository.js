@@ -6,7 +6,13 @@ const timetableRepository = {
 
         return prisma.timetable.create({
 
-            data
+            data,
+
+            include: {
+
+                academicYear: true
+
+            }
 
         });
 
@@ -19,13 +25,74 @@ const timetableRepository = {
             where: {
 
                 id,
+
                 isDeleted: false
 
             },
 
             include: {
 
-                academicYear: true
+                academicYear: true,
+
+                entries: {
+
+                    where: {
+
+                        isDeleted: false
+
+                    },
+
+                    include: {
+
+                        section: true,
+
+                        subject: true,
+
+                        teacher: true,
+
+                        room: true,
+
+                        period: {
+
+                            include: {
+
+                                workingDay: true
+
+                            }
+
+                        }
+
+                    },
+
+                    orderBy: [
+
+                        {
+
+                            period: {
+
+                                workingDay: {
+
+                                    dayNumber: "asc"
+
+                                }
+
+                            }
+
+                        },
+
+                        {
+
+                            period: {
+
+                                periodNumber: "asc"
+
+                            }
+
+                        }
+
+                    ]
+
+                }
 
             }
 
@@ -40,6 +107,7 @@ const timetableRepository = {
             where: {
 
                 schoolId,
+
                 isDeleted: false
 
             },
@@ -67,8 +135,11 @@ const timetableRepository = {
             where: {
 
                 schoolId,
+
                 academicYearId,
+
                 name,
+
                 isDeleted: false
 
             }
@@ -87,7 +158,13 @@ const timetableRepository = {
 
             },
 
-            data
+            data,
+
+            include: {
+
+                academicYear: true
+
+            }
 
         });
 

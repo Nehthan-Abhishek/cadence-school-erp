@@ -46,9 +46,21 @@ const teacherPreferenceRepository = {
 
     },
 
-    async findAll() {
+    async findAll(schoolId) {
 
         return prisma.teacherPreference.findMany({
+
+            where: {
+
+                teacher: {
+
+                    schoolId,
+
+                    isDeleted: false
+
+                }
+
+            },
 
             include: {
 

@@ -1,5 +1,29 @@
 import prisma from "../config/prisma.js";
 
+const includeRelations = {
+
+    timetable: true,
+
+    section: true,
+
+    subject: true,
+
+    teacher: true,
+
+    room: true,
+
+    period: {
+
+        include: {
+
+            workingDay: true
+
+        }
+
+    }
+
+};
+
 const timetableEntryRepository = {
 
     async create(data) {
@@ -8,20 +32,7 @@ const timetableEntryRepository = {
 
             data,
 
-            include: {
-
-                timetable: true,
-                section: true,
-                subject: true,
-                teacher: true,
-                room: true,
-                period: {
-                    include: {
-                        workingDay: true
-                    }
-                }
-
-            }
+            include: includeRelations
 
         });
 
@@ -34,24 +45,12 @@ const timetableEntryRepository = {
             where: {
 
                 id,
+
                 isDeleted: false
 
             },
 
-            include: {
-
-                timetable: true,
-                section: true,
-                subject: true,
-                teacher: true,
-                room: true,
-                period: {
-                    include: {
-                        workingDay: true
-                    }
-                }
-
-            }
+            include: includeRelations
 
         });
 
@@ -64,28 +63,178 @@ const timetableEntryRepository = {
             where: {
 
                 schoolId,
+
                 isDeleted: false
 
             },
 
-            include: {
-
-                timetable: true,
-                section: true,
-                subject: true,
-                teacher: true,
-                room: true,
-                period: {
-                    include: {
-                        workingDay: true
-                    }
-                }
-
-            },
+            include: includeRelations,
 
             orderBy: {
 
                 createdAt: "asc"
+
+            }
+
+        });
+
+    },
+
+    async findByTimetableId(timetableId) {
+
+        return prisma.timetableEntry.findMany({
+
+            where: {
+
+                timetableId,
+
+                isDeleted: false
+
+            },
+
+            include: includeRelations,
+
+            orderBy: [
+
+                {
+
+                    period: {
+
+                        workingDay: {
+
+                            dayNumber: "asc"
+
+                        }
+
+                    }
+
+                },
+
+                {
+
+                    period: {
+
+                        periodNumber: "asc"
+
+                    }
+
+                }
+
+            ]
+
+        });
+
+    },
+
+    async findBySection(sectionId) {
+
+        return prisma.timetableEntry.findMany({
+
+            where: {
+
+                sectionId,
+
+                isDeleted: false
+
+            },
+
+            include: includeRelations,
+
+            orderBy: [
+
+                {
+
+                    period: {
+
+                        workingDay: {
+
+                            dayNumber: "asc"
+
+                        }
+
+                    }
+
+                },
+
+                {
+
+                    period: {
+
+                        periodNumber: "asc"
+
+                    }
+
+                }
+
+            ]
+
+        });
+
+    },
+
+    async findByTeacher(teacherId) {
+
+        return prisma.timetableEntry.findMany({
+
+            where: {
+
+                teacherId,
+
+                isDeleted: false
+
+            },
+
+            include: includeRelations,
+
+            orderBy: [
+
+                {
+
+                    period: {
+
+                        workingDay: {
+
+                            dayNumber: "asc"
+
+                        }
+
+                    }
+
+                },
+
+                {
+
+                    period: {
+
+                        periodNumber: "asc"
+
+                    }
+
+                }
+
+            ]
+
+        });
+
+    },
+
+    async deleteByTimetable(timetableId) {
+
+        return prisma.timetableEntry.updateMany({
+
+            where: {
+
+                timetableId,
+
+                isDeleted: false
+
+            },
+
+            data: {
+
+                isDeleted: true,
+
+                deletedAt: new Date()
 
             }
 
@@ -100,7 +249,9 @@ const timetableEntryRepository = {
             where: {
 
                 teacherId,
+
                 periodId,
+
                 isDeleted: false
 
             }
@@ -116,7 +267,9 @@ const timetableEntryRepository = {
             where: {
 
                 roomId,
+
                 periodId,
+
                 isDeleted: false
 
             }
@@ -132,7 +285,9 @@ const timetableEntryRepository = {
             where: {
 
                 sectionId,
+
                 periodId,
+
                 isDeleted: false
 
             }
@@ -151,7 +306,9 @@ const timetableEntryRepository = {
 
             },
 
-            data
+            data,
+
+            include: includeRelations
 
         });
 
@@ -173,7 +330,9 @@ const timetableEntryRepository = {
 
                 deletedAt: new Date()
 
-            }
+            },
+
+            include: includeRelations
 
         });
 

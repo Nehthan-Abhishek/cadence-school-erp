@@ -2,8 +2,14 @@ import ApiError from "../utils/ApiError.js";
 
 import timetableRepository from "../repositories/timetable.repository.js";
 import academicYearRepository from "../repositories/academicYear.repository.js";
+import timetableEntryRepository from "../repositories/timetableEntry.repository.js";
+
+import sectionRepository from "../repositories/section.repository.js";
+import teacherRepository from "../repositories/teacher.repository.js";
 
 import generateSchoolCode from "../utils/generateSchoolCode.js";
+
+import generatorService from "../generator/generator.service.js";
 
 const timetableService = {
 
@@ -14,12 +20,7 @@ const timetableService = {
         );
 
         if (!academicYear) {
-
-            throw new ApiError(
-                404,
-                "Academic Year Not Found"
-            );
-
+            throw new ApiError(404, "Academic Year Not Found");
         }
 
         const existingTimetable = await timetableRepository.findByName(
@@ -29,12 +30,7 @@ const timetableService = {
         );
 
         if (existingTimetable) {
-
-            throw new ApiError(
-                409,
-                "Timetable Already Exists"
-            );
-
+            throw new ApiError(409, "Timetable Already Exists");
         }
 
         const code = await generateSchoolCode("TT");
@@ -57,9 +53,7 @@ const timetableService = {
 
     async getAllTimetables(schoolId) {
 
-        return timetableRepository.findAll(
-            schoolId
-        );
+        return timetableRepository.findAll(schoolId);
 
     },
 
@@ -94,15 +88,18 @@ const timetableService = {
         }
 
         const existingTimetable = await timetableRepository.findByName(
+
             timetable.schoolId,
+
             data.academicYearId,
+
             data.name
+
         );
 
         if (
 
             existingTimetable &&
-
             existingTimetable.id !== id
 
         ) {
@@ -140,6 +137,82 @@ const timetableService = {
         }
 
         return timetableRepository.delete(id);
+
+    },
+
+    /* -------------------------------------------------- */
+    /* Generated Timetable APIs                           */
+    /* -------------------------------------------------- */
+
+    async getSectionTimetable(sectionId) {
+
+        const section = await sectionRepository.findById(sectionId);
+
+        if (!section) {
+
+            throw new ApiError(
+                404,
+                "Section Not Found"
+            );
+
+        }
+
+        return timetableEntryRepository.findBySection(sectionId);
+
+    },
+
+    async getTeacherTimetable(teacherId) {
+
+        const teacher = await teacherRepository.findById(teacherId);
+
+        if (!teacher) {
+
+            throw new ApiError(
+                404,
+                "Teacher Not Found"
+            );
+
+        }
+
+        return timetableEntryRepository.findByTeacher(teacherId);
+
+    },
+
+    async regenerateTimetable(timetableId, schoolId) {
+
+        const timetable = await timetableRepository.findById(timetableId);
+
+        if (!timetable) {
+
+            throw new ApiError(
+                404,
+                "Timetable Not Found"
+            );
+
+        }
+
+        if (timetable.schoolId !== schoolId) {
+
+            throw new ApiError(
+                403,
+                "Unauthorized"
+            );
+
+        }
+
+        await timetableEntryRepository.deleteByTimetable(
+            timetableId
+        );
+
+        return generatorService.generate(
+
+            schoolId,
+
+            timetable.academicYearId,
+
+            timetableId
+
+        );
 
     }
 
