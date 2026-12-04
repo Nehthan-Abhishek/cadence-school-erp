@@ -5,6 +5,7 @@ import workloadPlanner from "./workloadPlanner.js";
 import subjectAllocator from "./subjectAllocator.js";
 import teacherAllocator from "./teacherAllocator.js";
 import teacherConflictResolver from "./teacherConflictResolver.js";
+import roomAllocator from "./roomAllocator.js";
 import optimizer from "./optimizer.js";
 import persistence from "./persistence.js";
 
@@ -53,6 +54,14 @@ const generatorService = {
         );
 
         teacherConflictResolver.resolve(
+
+            matrix,
+
+            data
+
+        );
+
+        roomAllocator.allocate(
 
             matrix,
 

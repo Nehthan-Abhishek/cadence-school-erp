@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "award-winning-frontend": {
+      "commit": "1f8f6eb967602cfde40b4d5c6660d5a8adb564d5",
+      "computedHash": "6bce489a0d2fb6dcaef4915d65656cce08a35cf1ebc8acc141886febc5acd15f",
+      "skillPath": "skills/award-winning-frontend/SKILL.md",
+      "source": "LaurentMaxhuni/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

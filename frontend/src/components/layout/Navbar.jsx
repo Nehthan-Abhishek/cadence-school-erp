@@ -2,91 +2,85 @@ import { Link } from "react-router-dom";
 
 function Navbar() {
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-800/70 bg-slate-950/90 backdrop-blur-2xl">
-      <div className="mx-auto flex h-20 max-w-[1500px] items-center justify-between px-8">
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
 
-        {/* LEFT */}
+      <nav
+        aria-label="Primary"
+        className="glass mx-auto flex max-w-[1320px] items-center justify-between rounded-2xl px-4 py-3 sm:px-6"
+      >
 
         <Link
           to="/"
-          className="flex items-center gap-5"
+          className="flex items-center gap-3"
         >
 
-          {/* Cadence Logo Placeholder */}
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-gold-300 to-gold-600">
 
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-500/25 bg-slate-900 shadow-[0_0_35px_rgba(37,99,235,.25)]">
-
-            {/* Replace with logo later */}
-
-            <span className="text-2xl font-black text-blue-500">
+            <span className="font-display text-sm font-extrabold text-ink-950">
               C
             </span>
 
-          </div>
+          </span>
 
-          <div>
+          <span className="hidden sm:block">
 
-            <h1 className="text-2xl font-black tracking-wide">
+            <span className="font-display block text-sm font-bold tracking-[0.24em] text-white">
               CADENCE
-            </h1>
+            </span>
 
-            <p className="text-sm text-slate-500">
-              A Product of
-              <span className="ml-1 font-medium text-slate-300">
-                Aylith Studios
-              </span>
-            </p>
+            <span className="block text-[9px] uppercase tracking-[0.28em] text-[#767c8a]">
+              ERP · Aylith Studios
+            </span>
 
-          </div>
+          </span>
 
         </Link>
 
-        {/* RIGHT */}
+        <div className="hidden items-center gap-8 lg:flex">
 
-        <div className="flex items-center gap-4">
+          <a
+            href="#modules"
+            className="text-sm text-[#9aa0ad] transition hover:text-white"
+          >
+            Modules
+          </a>
+
+          <a
+            href="#engine"
+            className="text-sm text-[#9aa0ad] transition hover:text-white"
+          >
+            Timetable engine
+          </a>
+
+          <a
+            href="#steps"
+            className="text-sm text-[#9aa0ad] transition hover:text-white"
+          >
+            How it works
+          </a>
+
+        </div>
+
+        <div className="flex items-center gap-2">
 
           <Link
             to="/login"
-            className="
-              rounded-2xl
-              border
-              border-slate-700
-              bg-slate-900
-              px-6
-              py-3
-              font-medium
-              text-slate-300
-              transition
-              duration-200
-              hover:border-blue-500
-              hover:text-white
-            "
+            className="btn-ghost px-4 py-2 text-sm"
           >
             Login
           </Link>
 
           <Link
             to="/register"
-            className="
-              rounded-2xl
-              bg-blue-600
-              px-6
-              py-3
-              font-semibold
-              text-white
-              shadow-[0_0_25px_rgba(37,99,235,.35)]
-              transition
-              duration-200
-              hover:scale-[1.03]
-              hover:bg-blue-500
-            "
+            className="btn-gold px-4 py-2 text-sm"
           >
-            Register School
+            Register
           </Link>
 
         </div>
 
-      </div>
+      </nav>
+
     </header>
   );
 }

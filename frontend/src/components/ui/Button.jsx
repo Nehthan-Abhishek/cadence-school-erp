@@ -16,7 +16,7 @@ function Button({
       text-white
       border border-blue-500/40
       hover:bg-blue-500
-      hover:shadow-[0_0_30px_rgba(37,99,235,.45)]
+      hover:shadow-[0_0_80px_rgba(255,184,0,.08)]
     `,
 
     secondary: `

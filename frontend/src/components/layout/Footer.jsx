@@ -1,130 +1,130 @@
+import { Link } from "react-router-dom";
+
+const columns = [
+  {
+    title: "Product",
+    items: [
+      "Dashboard",
+      "Students",
+      "Teachers",
+      "Timetable Generator",
+      "Attendance",
+    ],
+  },
+  {
+    title: "Platform",
+    items: [
+      "Academic Structure",
+      "Subject Groups",
+      "Reports",
+      "School Settings",
+    ],
+  },
+  {
+    title: "Company",
+    items: ["About", "Privacy Policy", "Terms of Service", "Contact"],
+  },
+];
+
 function Footer() {
   return (
-    <footer className="border-t border-slate-800 bg-slate-950">
+    <footer className="relative border-t border-white/[0.07]">
 
-      <div className="mx-auto max-w-[1500px] px-8 py-20">
+      <div className="mx-auto max-w-[1320px] px-6 py-16 lg:px-10">
 
-        <div className="grid gap-16 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-
-          {/* BRAND */}
+        <div className="grid gap-12 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
 
           <div>
 
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-3">
 
-              {/* Logo Placeholder */}
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-300 to-gold-600">
 
-              <div className="flex h-16 w-16 items-center justify-center rounded-3xl border border-blue-500/30 bg-slate-900 shadow-[0_0_35px_rgba(37,99,235,.25)]">
-
-                {/* Replace with Cadence Logo */}
-
-                <span className="text-3xl font-black text-blue-500">
+                <span className="font-display text-lg font-extrabold text-ink-950">
                   C
                 </span>
 
-              </div>
+              </span>
 
               <div>
 
-                <h2 className="text-3xl font-black tracking-wide">
+                <p className="font-display text-lg font-bold tracking-[0.22em]">
                   CADENCE
-                </h2>
+                </p>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  A Product of
-                  <span className="ml-1 font-medium text-slate-300">
-                    Aylith Studios
-                  </span>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-gold-300/80">
+                  by Aylith Studios
                 </p>
 
               </div>
 
             </div>
 
-            <p className="mt-8 max-w-md leading-8 text-slate-400">
+            <p className="mt-6 max-w-sm text-sm leading-7 text-[#8d93a1]">
+              A premium school ERP built to simplify academic administration
+              through intelligent automation and beautifully crafted
+              management tools.
+            </p>
 
-              A modern School Management Platform built to simplify
-              student administration, teacher management, timetable
-              generation, attendance, academic planning and institutional
-              operations through one intelligent workspace.
+            <p className="glass-subtle mt-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-[#c7cbd4]">
+
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-emerald-400"
+              />
+
+              Version 1.0
 
             </p>
 
           </div>
 
-          {/* PRODUCT */}
+          {columns.map((column) => (
+            <div key={column.title}>
 
-          <div>
+              <h3 className="text-sm font-semibold text-white">
+                {column.title}
+              </h3>
 
-            <h3 className="mb-6 text-lg font-semibold">
-              Product
-            </h3>
+              <div className="mt-5 space-y-3 text-sm text-[#8d93a1]">
 
-            <div className="space-y-4 text-slate-400">
+                {column.items.map((item) => (
+                  <p
+                    key={item}
+                    className="transition hover:text-white"
+                  >
+                    {item}
+                  </p>
+                ))}
 
-              <p>Dashboard</p>
-              <p>Students</p>
-              <p>Teachers</p>
-              <p>Classes</p>
-              <p>Timetable Generator</p>
-              <p>Academic Calendar</p>
-
-            </div>
-
-          </div>
-
-          {/* COMPANY */}
-
-          <div>
-
-            <h3 className="mb-6 text-lg font-semibold">
-              Company
-            </h3>
-
-            <div className="space-y-4 text-slate-400">
-
-              <p>About</p>
-              <p>Roadmap</p>
-              <p>Privacy Policy</p>
-              <p>Terms of Service</p>
-              <p>Contact</p>
+              </div>
 
             </div>
-
-          </div>
-
-          {/* SUPPORT */}
-
-          <div>
-
-            <h3 className="mb-6 text-lg font-semibold">
-              Support
-            </h3>
-
-            <div className="space-y-4 text-slate-400">
-
-              <p>Documentation</p>
-              <p>Help Center</p>
-              <p>Email Support</p>
-              <p>Community</p>
-
-            </div>
-
-          </div>
+          ))}
 
         </div>
 
-        <div className="mt-16 border-t border-slate-800 pt-8">
+        <div className="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/[0.07] pt-8 text-xs text-[#767c8a] md:flex-row">
 
-          <div className="flex flex-col items-center justify-between gap-5 text-sm text-slate-500 md:flex-row">
+          <p>
+            © 2026 Cadence ERP. Crafted with precision by Aylith Studios.
+          </p>
 
-            <p>
-              © 2026 Cadence. All Rights Reserved.
-            </p>
+          <div className="flex items-center gap-6">
 
-            <p>
-              Designed & Developed by Aylith Studios
-            </p>
+            <Link
+              to="/register"
+              className="transition hover:text-gold-300"
+            >
+              Get started
+            </Link>
+
+            <Link
+              to="/login"
+              className="transition hover:text-gold-300"
+            >
+              Sign in
+            </Link>
 
           </div>
 

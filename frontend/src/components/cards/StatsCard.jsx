@@ -4,8 +4,7 @@ function StatsCard({ value, label }) {
   return (
     <motion.div
       whileHover={{
-        y: -6,
-        scale: 1.02,
+        y: -5,
       }}
       transition={{
         duration: 0.25,
@@ -14,14 +13,19 @@ function StatsCard({ value, label }) {
         group
         relative
         overflow-hidden
-        rounded-[28px]
+        rounded-3xl
         border
-        border-slate-800
-        bg-slate-900/95
-        p-8
-        shadow-[0_0_35px_rgba(0,0,0,.25)]
+        border-white/[0.06]
+        bg-[#17191D]/75
+        p-7
+        backdrop-blur-xl
+        transition-all
+        duration-300
+        hover:border-amber-400/20
+        hover:bg-[#1A1D21]
       "
     >
+
       {/* Hover Glow */}
 
       <div
@@ -29,34 +33,41 @@ function StatsCard({ value, label }) {
           absolute
           inset-0
           opacity-0
-          transition-opacity
-          duration-300
+          transition
+          duration-500
           group-hover:opacity-100
-          bg-[radial-gradient(circle_at_top_left,rgba(37,99,235,.18),transparent_60%)]
+          bg-[radial-gradient(circle_at_top_left,rgba(251,191,36,.08),transparent_60%)]
         "
       />
+
+      {/* Accent */}
 
       <div className="relative">
 
         <div
           className="
-            mb-8
-            h-1.5
-            w-16
+            mb-7
+            h-[2px]
+            w-10
             rounded-full
-            bg-blue-500
+            bg-amber-400
           "
         />
 
-        <h2 className="text-5xl font-black tracking-tight text-white">
+        <h2 className="text-4xl font-bold tracking-tight text-white">
+
           {value}
+
         </h2>
 
-        <p className="mt-4 text-lg text-slate-400">
+        <p className="mt-3 text-[15px] text-slate-400">
+
           {label}
+
         </p>
 
       </div>
+
     </motion.div>
   );
 }

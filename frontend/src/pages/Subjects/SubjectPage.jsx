@@ -1,178 +1,483 @@
-import { useState, useEffect } from "react";
+import { useMemo, useState } from "react";
+
+import {
+  BookOpen,
+  Plus,
+  Pencil,
+  Trash2,
+  Save,
+  Clock3,
+  UserRound,
+  Layers,
+} from "lucide-react";
+
+import PageHeader from "../../components/ui/PageHeader";
+import Panel from "../../components/ui/Panel";
+import StatCard from "../../components/ui/StatCard";
+import Field from "../../components/ui/Field";
+import SearchField from "../../components/ui/SearchField";
+import EmptyState from "../../components/ui/EmptyState";
 
 import {
   getSubjects,
   addSubject,
+  updateSubject,
   deleteSubject,
 } from "../../services/subjectService";
 
+import { getTeachers } from "../../services/teacherService";
+
+const categories = ["Core", "Elective", "Language", "Activity", "Lab"];
+
+const emptyForm = {
+  name: "",
+  category: "Core",
+  teacher: "",
+  periodsPerWeek: "",
+};
+
 function SubjectPage() {
-  const [subjects, setSubjects] = useState([]);
+  const [subjects, setSubjects] = useState(() => getSubjects());
 
-  const [form, setForm] = useState({
-    name: "",
-    category: "Core",
-    periodsPerWeek: "",
-  });
+  const [teachers] = useState(() => getTeachers());
 
-  useEffect(() => {
-    setSubjects(getSubjects());
-  }, []);
+  const [search, setSearch] = useState("");
 
-  const handleChange = (field, value) => {
-    setForm((prev) => ({
-      ...prev,
-      [field]: value,
-    }));
+  const [editingId, setEditingId] = useState(null);
+
+  const [error, setError] = useState("");
+
+  const [form, setForm] = useState(emptyForm);
+
+  const filteredSubjects = useMemo(() => {
+    const query = search.trim().toLowerCase();
+
+    if (!query) return subjects;
+
+    return subjects.filter((subject) =>
+      [subject.name, subject.category, subject.teacher]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(query)
+    );
+  }, [subjects, search]);
+
+  const totalPeriods = subjects.reduce(
+    (total, subject) =>
+      total + (Number(subject.periodsPerWeek) || 0),
+    0
+  );
+
+  const resetForm = () => {
+    setEditingId(null);
+    setError("");
+    setForm(emptyForm);
   };
 
-  const handleSubmit = () => {
-    if (!form.name || !form.periodsPerWeek) {
-      alert("Please fill all required fields");
+  const handleSubmit = (event) => {
+    event.preventDefault();
+
+    const name = form.name.trim();
+    const periods = Number(form.periodsPerWeek);
+
+    if (!name) {
+      setError("Enter the subject name.");
       return;
     }
 
-    addSubject({
-      name: form.name,
+    if (
+      form.periodsPerWeek !== "" &&
+      (periods <= 0 || !Number.isFinite(periods))
+    ) {
+      setError("Periods per week must be greater than zero.");
+      return;
+    }
+
+    const duplicate = subjects.some(
+      (subject) =>
+        subject.name.toLowerCase() === name.toLowerCase() &&
+        subject.id !== editingId
+    );
+
+    if (duplicate) {
+      setError("This subject already exists.");
+      return;
+    }
+
+    const subjectData = {
+      name,
       category: form.category,
-      periodsPerWeek: Number(form.periodsPerWeek),
-    });
+      teacher: form.teacher,
+      periodsPerWeek: periods || 0,
+    };
+
+    if (editingId) {
+      updateSubject(editingId, subjectData);
+    } else {
+      addSubject(subjectData);
+    }
 
     setSubjects(getSubjects());
+    resetForm();
+  };
+
+  const handleEdit = (subject) => {
+    setEditingId(subject.id);
+    setError("");
 
     setForm({
-      name: "",
-      category: "Core",
-      periodsPerWeek: "",
+      name: subject.name || "",
+      category: subject.category || "Core",
+      teacher: subject.teacher || "",
+      periodsPerWeek: subject.periodsPerWeek || "",
+    });
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
   };
 
-  const handleDelete = (index) => {
-    if (window.confirm("Delete this subject?")) {
-      deleteSubject(index);
-      setSubjects(getSubjects());
+  const handleDelete = (subject) => {
+    const confirmed = window.confirm(
+      `Delete "${subject.name}"?\n\nThis action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    deleteSubject(subject.id);
+
+    setSubjects(getSubjects());
+
+    if (editingId === subject.id) {
+      resetForm();
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-8">
+    <div className="animate-fadeIn mx-auto max-w-7xl">
 
-      {/* HEADER */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold">
-          Subject Master
-        </h1>
+      <PageHeader
+        eyebrow="Curriculum"
+        title="Subjects"
+        description="Define the subjects your school teaches, their category and weekly period demand."
+        icon={BookOpen}
+        highlight={
+          <div className="glass flex items-center gap-3 rounded-2xl px-5 py-3">
 
-        <p className="text-slate-400 mt-2">
-          Create and manage all subjects available in the school.
-        </p>
-      </div>
+            <Layers
+              size={18}
+              className="text-gold-300"
+              aria-hidden="true"
+            />
 
-      {/* FORM CARD */}
-      <div className="max-w-xl bg-slate-900/60 backdrop-blur border border-slate-800 rounded-2xl p-6 shadow-lg">
+            <span className="text-sm text-[#c7cbd4]">
+              {subjects.length} subjects
+            </span>
 
-        <div className="grid gap-4">
-
-          <input
-            className="p-3 rounded-lg bg-slate-950 border border-slate-700 focus:outline-none focus:border-blue-500"
-            placeholder="Subject Name"
-            value={form.name}
-            onChange={(e) =>
-              handleChange("name", e.target.value)
-            }
-          />
-
-          <select
-            className="p-3 rounded-lg bg-slate-950 border border-slate-700 focus:outline-none focus:border-blue-500"
-            value={form.category}
-            onChange={(e) =>
-              handleChange("category", e.target.value)
-            }
-          >
-            <option value="Core">Core</option>
-            <option value="Elective">Elective</option>
-          </select>
-
-          <input
-            type="number"
-            className="p-3 rounded-lg bg-slate-950 border border-slate-700 focus:outline-none focus:border-blue-500"
-            placeholder="Periods Per Week"
-            value={form.periodsPerWeek}
-            onChange={(e) =>
-              handleChange("periodsPerWeek", e.target.value)
-            }
-          />
-
-          <button
-            onClick={handleSubmit}
-            className="bg-blue-600 hover:bg-blue-500 transition-all p-3 rounded-xl font-semibold"
-          >
-            Add Subject
-          </button>
-
-        </div>
-
-      </div>
-
-      {/* SUBJECT LIST */}
-      <div className="mt-10">
-
-        <h2 className="text-xl font-semibold mb-4">
-          Subject List
-        </h2>
-
-        {subjects.length === 0 ? (
-          <div className="bg-slate-900/40 border border-slate-800 rounded-2xl p-6 text-slate-400">
-            No subjects added yet.
           </div>
-        ) : (
-          <div className="grid md:grid-cols-2 gap-4">
+        }
+      />
 
-            {subjects.map((subject, index) => (
-              <div
-                key={index}
-                className="relative bg-slate-900/60 backdrop-blur border border-slate-800 rounded-2xl p-5 hover:scale-[1.02] transition-all shadow-md"
+      <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+        <StatCard
+          label="Subjects"
+          value={subjects.length}
+          icon={BookOpen}
+          tone="gold"
+        />
+
+        <StatCard
+          label="Core Subjects"
+          value={
+            subjects.filter(
+              (subject) => subject.category === "Core"
+            ).length
+          }
+          icon={Layers}
+        />
+
+        <StatCard
+          label="Weekly Periods"
+          value={totalPeriods}
+          icon={Clock3}
+          hint="Demanded across classes"
+        />
+
+        <StatCard
+          label="Assigned Teachers"
+          value={
+            new Set(
+              subjects
+                .map((subject) => subject.teacher)
+                .filter(Boolean)
+            ).size
+          }
+          icon={UserRound}
+        />
+
+      </div>
+
+      <div className="grid gap-6 xl:grid-cols-[400px_1fr]">
+
+        <Panel
+          title={editingId ? "Edit Subject" : "Add Subject"}
+          subtitle="Every subject becomes part of the timetable demand."
+          icon={editingId ? Pencil : Plus}
+        >
+
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-5 p-6"
+          >
+
+            <Field label="Subject Name">
+
+              <input
+                className="field"
+                placeholder="e.g. Mathematics"
+                value={form.name}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
+                required
+              />
+
+            </Field>
+
+            <Field label="Category">
+
+              <select
+                className="field"
+                value={form.category}
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    category: event.target.value,
+                  })
+                }
               >
 
-                {/* DELETE BUTTON */}
-                <button
-                  onClick={() => handleDelete(index)}
-                  className="absolute top-4 right-4 text-red-400 hover:text-red-300 text-xl"
-                  title="Delete Subject"
-                >
-                  🗑
-                </button>
-
-                <h3 className="text-lg font-bold">
-                  {subject.name}
-                </h3>
-
-                <div className="mt-3 flex gap-2">
-
-                  <span
-                    className={`px-3 py-1 rounded-full text-sm ${
-                      subject.category === "Core"
-                        ? "bg-blue-900/40 text-blue-300"
-                        : "bg-purple-900/40 text-purple-300"
-                    }`}
+                {categories.map((category) => (
+                  <option
+                    key={category}
+                    value={category}
                   >
-                    {subject.category}
-                  </span>
+                    {category}
+                  </option>
+                ))}
 
-                </div>
+              </select>
 
-                <p className="text-slate-400 mt-4">
-                  Periods / Week:{" "}
-                  <span className="text-white">
-                    {subject.periodsPerWeek}
-                  </span>
-                </p>
+            </Field>
 
-              </div>
-            ))}
+            <Field
+              label="Lead Teacher"
+              hint="Optional"
+            >
 
-          </div>
-        )}
+              <select
+                className="field"
+                value={form.teacher}
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    teacher: event.target.value,
+                  })
+                }
+              >
+
+                <option value="">
+                  Unassigned
+                </option>
+
+                {teachers.map((teacher) => (
+                  <option
+                    key={teacher.id}
+                    value={teacher.name}
+                  >
+                    {teacher.name}
+                  </option>
+                ))}
+
+              </select>
+
+            </Field>
+
+            <Field label="Periods Per Week">
+
+              <input
+                type="number"
+                min="1"
+                className="field"
+                placeholder="5"
+                value={form.periodsPerWeek}
+                onChange={(event) =>
+                  setForm({
+                    ...form,
+                    periodsPerWeek: event.target.value,
+                  })
+                }
+              />
+
+            </Field>
+
+            {error && (
+              <p
+                role="alert"
+                className="rounded-2xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-200"
+              >
+                {error}
+              </p>
+            )}
+
+            <div className="flex flex-wrap gap-3 pt-1">
+
+              <button
+                type="submit"
+                className="btn-gold flex-1"
+              >
+
+                {editingId ? (
+                  <>
+                    <Save
+                      size={17}
+                      aria-hidden="true"
+                    />
+                    Save Changes
+                  </>
+                ) : (
+                  <>
+                    <Plus
+                      size={17}
+                      aria-hidden="true"
+                    />
+                    Add Subject
+                  </>
+                )}
+
+              </button>
+
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="btn-ghost"
+                >
+                  Cancel
+                </button>
+              )}
+
+            </div>
+
+          </form>
+
+        </Panel>
+
+        <div className="space-y-5">
+
+          <SearchField
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search subjects by name or category..."
+            className="max-w-xl"
+          />
+
+          {filteredSubjects.length === 0 ? (
+            <EmptyState
+              icon={BookOpen}
+              title={search ? "No matching subjects" : "No subjects yet"}
+              description={
+                search
+                  ? "Try another subject or category."
+                  : "Add your first subject to begin building the curriculum."
+              }
+            />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2">
+
+              {filteredSubjects.map((subject) => (
+                <Panel
+                  key={subject.id}
+                  className="glass-hover"
+                >
+
+                  <div className="p-5">
+
+                    <div className="flex items-start justify-between gap-3">
+
+                      <div>
+
+                        <h3 className="font-semibold text-white">
+                          {subject.name}
+                        </h3>
+
+                        <p className="mt-1 flex items-center gap-2 text-xs text-[#8d93a1]">
+
+                          <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-gold-200">
+                            {subject.category || "Core"}
+                          </span>
+
+                          {subject.periodsPerWeek
+                            ? `${subject.periodsPerWeek} periods / week`
+                            : "No weekly demand"}
+
+                        </p>
+
+                      </div>
+
+                      <div className="flex gap-1.5">
+
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(subject)}
+                          aria-label={`Edit ${subject.name}`}
+                          className="rounded-xl bg-white/[0.06] p-2 text-gold-300 transition hover:bg-gold-400 hover:text-ink-950"
+                        >
+                          <Pencil
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(subject)}
+                          aria-label={`Delete ${subject.name}`}
+                          className="rounded-xl bg-white/[0.06] p-2 text-red-300 transition hover:bg-red-500 hover:text-white"
+                        >
+                          <Trash2
+                            size={15}
+                            aria-hidden="true"
+                          />
+                        </button>
+
+                      </div>
+
+                    </div>
+
+                    <p className="mt-4 flex items-center gap-2 text-xs text-[#767c8a]">
+
+                      <UserRound
+                        size={13}
+                        aria-hidden="true"
+                      />
+
+                      {subject.teacher || "No lead teacher assigned"}
+
+                    </p>
+
+                  </div>
+
+                </Panel>
+              ))}
+
+            </div>
+          )}
+
+        </div>
 
       </div>
 

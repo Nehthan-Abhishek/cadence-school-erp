@@ -38,6 +38,18 @@ const timetableEntryRepository = {
 
     },
 
+    async createMany(entries) {
+
+        return prisma.timetableEntry.createMany({
+
+            data: entries,
+
+            skipDuplicates: true
+
+        });
+
+    },
+
     async findById(id) {
 
         return prisma.timetableEntry.findFirst({

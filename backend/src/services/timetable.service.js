@@ -23,6 +23,10 @@ const timetableService = {
             throw new ApiError(404, "Academic Year Not Found");
         }
 
+        if (academicYear.schoolId !== schoolId) {
+            throw new ApiError(403, "Unauthorized");
+        }
+
         const existingTimetable = await timetableRepository.findByName(
             schoolId,
             data.academicYearId,

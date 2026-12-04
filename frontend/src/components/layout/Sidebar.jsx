@@ -25,10 +25,10 @@ function Sidebar() {
   ];
 
   return (
-    <div className="w-72 border-r border-slate-800 bg-slate-900">
-      <div className="border-b border-slate-800 p-6">
-        <h2 className="text-xl font-bold">
-          Smart School
+    <div className="w-72 border-r border-white/10 bg-[#181B20]">
+      <div className="border-b border-white/10 p-6">
+        <h2 className="text-xl font-black tracking-wide">
+          Cadence
         </h2>
       </div>
 
@@ -47,8 +47,8 @@ function Sidebar() {
               transition-all
               ${
                 isActive
-                  ? "bg-blue-600 text-white"
-                  : "hover:bg-slate-800"
+                  ? "bg-amber-500 text-black shadow-[0_0_20px_rgba(245,158,11,.25)]"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
               }
             `
             }

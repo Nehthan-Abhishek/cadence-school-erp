@@ -35,13 +35,23 @@ const persistence = {
 
                     const slot = sectionMatrix[day][period];
 
+                    /* Every column of TimetableEntry is required by the
+                     * database, so incomplete slots (for example a subject
+                     * with no free teacher or room) are not persisted. */
+
                     if (
 
                         !slot.subjectId ||
 
                         !slot.teacherId ||
 
-                        !slot.periodId
+                        !slot.roomId ||
+
+                        !slot.periodId ||
+
+                        slot.teacherConflict ||
+
+                        slot.roomConflict
 
                     ) {
 
@@ -73,15 +83,23 @@ const persistence = {
 
         });
 
-        for (const entry of entries) {
+        if (entries.length === 0) {
 
-            await timetableEntryRepository.create(
+            throw new ApiError(
 
-                entry
+                400,
+
+                "Generation produced no complete periods. Check subject requirements, teacher-subject mapping and room availability."
 
             );
 
         }
+
+        await timetableEntryRepository.createMany(
+
+            entries
+
+        );
 
         return entries.length;
 

@@ -10,7 +10,7 @@ const workloadPlanner = {
 
             const sectionRequirements = data.subjectRequirements.filter(
 
-                requirement => requirement.classId === section.classId
+                requirement => requirement.sectionId === section.id
 
             );
 

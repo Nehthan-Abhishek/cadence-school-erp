@@ -4,8 +4,7 @@ function FeatureCard({ title, description }) {
   return (
     <motion.div
       whileHover={{
-        y: -8,
-        scale: 1.02,
+        y: -6,
       }}
       transition={{
         duration: 0.25,
@@ -14,72 +13,89 @@ function FeatureCard({ title, description }) {
         group
         relative
         overflow-hidden
-        rounded-[28px]
+        rounded-3xl
         border
-        border-slate-800
-        bg-slate-900/95
+        border-white/[0.06]
+        bg-[#17191D]/75
         p-7
-        shadow-[0_0_35px_rgba(0,0,0,.25)]
+        backdrop-blur-xl
         transition-all
+        duration-300
+        hover:border-amber-400/20
+        hover:bg-[#1A1D21]
       "
     >
-      {/* Blue glow on hover */}
+
+      {/* subtle amber glow */}
+
       <div
         className="
           absolute
           inset-0
           opacity-0
-          transition-opacity
-          duration-300
+          transition
+          duration-500
           group-hover:opacity-100
-          bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,.18),transparent_55%)]
+          bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,.07),transparent_55%)]
         "
       />
 
-      {/* Icon Placeholder */}
+      {/* top accent */}
+
+      <div className="absolute left-7 top-0 h-[2px] w-10 rounded-full bg-amber-400 opacity-80" />
+
+      {/* icon */}
 
       <div
         className="
           relative
-          mb-6
+          mb-7
           flex
-          h-14
-          w-14
+          h-12
+          w-12
           items-center
           justify-center
           rounded-2xl
           border
-          border-blue-500/20
-          bg-slate-950
-          shadow-[0_0_20px_rgba(37,99,235,.18)]
+          border-white/5
+          bg-black/20
         "
       >
-        <span className="text-xl font-bold text-blue-500">
-          ◆
+
+        <span className="text-lg text-amber-400">
+          ✦
         </span>
+
       </div>
 
-      <h3 className="relative text-2xl font-bold text-white">
+      {/* title */}
+
+      <h3 className="relative text-[22px] font-semibold tracking-tight text-white">
+
         {title}
+
       </h3>
 
-      <p className="relative mt-4 leading-7 text-slate-400">
+      {/* description */}
+
+      <p className="relative mt-4 text-[15px] leading-7 text-slate-400">
+
         {description}
+
       </p>
 
-      <div
-        className="
-          relative
-          mt-8
-          flex
-          items-center
-          text-sm
-          font-semibold
-          text-blue-400
-        "
-      >
-        Learn More →
+      {/* bottom */}
+
+      <div className="relative mt-8 flex items-center gap-2 text-sm font-medium text-amber-300">
+
+        Explore
+
+        <span className="transition group-hover:translate-x-1">
+          →
+        </span>
+
       </div>
+
     </motion.div>
   );
 }
